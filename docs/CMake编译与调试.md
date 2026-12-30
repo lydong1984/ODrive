@@ -2,7 +2,7 @@
 
 在仓库根目录打开 PowerShell，或在 VS Code 打开 `ODrive_Workspace.code-workspace`。`Debug` 和 `Release` 编译 STM32F405RG 的 ODrive v3.x 固件。CMake 直接调用 ARM GCC 和 Python 接口生成器，无需启动 Tup。原 `Firmware/Makefile` 可继续单独使用。
 
-**STM32F407VET6 核心板请选 `F407VE-Debug`**。该预设只构建系统启动和 D2、D3 指示程序，不需要 Python 接口生成器。接线、灯态和断点见[核心板首次上板说明](STM32F407VET6移植方案.md)。以下原板配置适用于 STM32F405RG。
+**STM32F407VET6 核心板请选 `F407VE-Debug`**。该预设构建系统启动、D2/D3 指示和六路互补 SVPWM，不需要 Python 接口生成器。参见[核心板上板说明](STM32F407VET6移植方案.md)和[七路信号接线与测量](STM32F407VET6六路互补SVPWM说明.md)。以下原板配置适用于 STM32F405RG。
 
 ## 首次准备
 

@@ -24,7 +24,7 @@
         },
         {
             "name": "F407VE-Debug",
-            "displayName": "STM32F407VE Debug / D2 + D3",
+            "displayName": "STM32F407VE Debug / SVPWM",
             "inherits": "base",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",

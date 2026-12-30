@@ -1,5 +1,4 @@
-#include "stm32f4xx_hal.h"
-#include "cmsis_os.h"
+#include "board.h"
 
 #define D2_CLOCK_OK GPIO_PIN_6
 #define D3_HEARTBEAT GPIO_PIN_7
@@ -26,6 +25,9 @@ void vApplicationIdleHook(void) {
 
 static void startup_failed(void) {
     __disable_irq();
+    if (__HAL_RCC_TIM1_IS_CLK_ENABLED()) {
+        TIM1->BDTR &= ~TIM_BDTR_MOE;
+    }
     HAL_GPIO_WritePin(GPIOA, D2_CLOCK_OK, GPIO_PIN_SET);
     HAL_GPIO_WritePin(GPIOA, D3_HEARTBEAT, GPIO_PIN_RESET);
     for (;;) {
@@ -38,6 +40,9 @@ void vApplicationStackOverflowHook(TaskHandle_t task, char *name) {
 }
 
 static void rtos_main(void *argument) {
+    if (!svpwm_start()) {
+        startup_failed();
+    }
     TickType_t next_wake = xTaskGetTickCount();
     for (;;) {
         ++debug_heartbeat;

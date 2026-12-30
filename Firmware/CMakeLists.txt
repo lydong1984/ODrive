@@ -17,7 +17,10 @@ foreach(module IN ITEMS cortex gpio rcc tim tim_ex)
 endforeach()
 
 if(ODRIVE_PLATFORM STREQUAL "F407VE_CORE")
-    target_sources(firmware PRIVATE Board/f407ve/main.c)
+    target_include_directories(firmware BEFORE PRIVATE Board/f407ve MotorControl)
+    target_compile_options(firmware PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions>)
+    target_sources(firmware PRIVATE Board/f407ve/main.c Board/f407ve/svpwm.cpp
+        MotorControl/utils.cpp MotorControl/arm_sin_f32.c MotorControl/arm_cos_f32.c)
     return()
 endif()
 
