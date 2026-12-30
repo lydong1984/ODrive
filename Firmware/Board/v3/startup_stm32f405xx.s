@@ -107,7 +107,9 @@ LoopFillZerobss:
 
 /* Call the clock system intitialization function.*/
   bl  SystemInit   
+#if !defined(STM32F407xx)
   bl  early_start_checks
+#endif
 
 /* Call static constructors */
     bl __libc_init_array
@@ -222,8 +224,13 @@ g_pfnVectors:
   .word     DMA2_Stream2_IRQHandler           /* DMA2 Stream 2                */                   
   .word     DMA2_Stream3_IRQHandler           /* DMA2 Stream 3                */                   
   .word     DMA2_Stream4_IRQHandler           /* DMA2 Stream 4                */                   
-  .word     0                                 /* Reserved                     */                   
-  .word     0                                 /* Reserved                     */                     
+#if defined(STM32F407xx)
+  .word     ETH_IRQHandler
+  .word     ETH_WKUP_IRQHandler
+#else
+  .word     0
+  .word     0
+#endif
   .word     CAN2_TX_IRQHandler                /* CAN2 TX                      */                          
   .word     CAN2_RX0_IRQHandler               /* CAN2 RX0                     */                          
   .word     CAN2_RX1_IRQHandler               /* CAN2 RX1                     */                          
@@ -239,7 +246,11 @@ g_pfnVectors:
   .word     OTG_HS_EP1_IN_IRQHandler          /* USB OTG HS End Point 1 In    */                   
   .word     OTG_HS_WKUP_IRQHandler            /* USB OTG HS Wakeup through EXTI */                         
   .word     OTG_HS_IRQHandler                 /* USB OTG HS                   */                   
-  .word     0                                 /* Reserved                         */                   
+#if defined(STM32F407xx)
+  .word     DCMI_IRQHandler
+#else
+  .word     0
+#endif
   .word     0                                 /* Reserved                  */                   
   .word     HASH_RNG_IRQHandler               /* Hash and Rng                 */
   .word     FPU_IRQHandler                    /* FPU                          */
@@ -507,7 +518,16 @@ g_pfnVectors:
    .weak      OTG_HS_IRQHandler      
    .thumb_set OTG_HS_IRQHandler,Default_Handler
                                                      
-   .weak      HASH_RNG_IRQHandler                  
+#if defined(STM32F407xx)
+   .weak      ETH_IRQHandler
+   .thumb_set ETH_IRQHandler,Default_Handler
+   .weak      ETH_WKUP_IRQHandler
+   .thumb_set ETH_WKUP_IRQHandler,Default_Handler
+   .weak      DCMI_IRQHandler
+   .thumb_set DCMI_IRQHandler,Default_Handler
+#endif
+
+   .weak      HASH_RNG_IRQHandler
    .thumb_set HASH_RNG_IRQHandler,Default_Handler   
 
    .weak      FPU_IRQHandler                  

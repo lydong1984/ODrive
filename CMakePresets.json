@@ -21,10 +21,21 @@
             "displayName": "ODrive Release / FLASH",
             "inherits": "base",
             "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+        },
+        {
+            "name": "F407VE-Debug",
+            "displayName": "STM32F407VE Debug / D2 + D3",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "ODRIVE_PLATFORM": "F407VE_CORE",
+                "ESW_DEBUG_DEVICE": "STM32F407VE"
+            }
         }
     ],
     "buildPresets": [
         { "name": "Debug", "configurePreset": "Debug", "jobs": 4 },
-        { "name": "Release", "configurePreset": "Release", "jobs": 4 }
+        { "name": "Release", "configurePreset": "Release", "jobs": 4 },
+        { "name": "F407VE-Debug", "configurePreset": "F407VE-Debug", "jobs": 4 }
     ]
 }

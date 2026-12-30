@@ -6,7 +6,7 @@
             "label": "Configure",
             "type": "process",
             "command": "cmake",
-            "args": ["--preset", "${command:cmake.buildType}"],
+            "args": ["--preset", "${command:cmake.activeConfigurePresetName}"],
             "problemMatcher": []
         },
         {
@@ -14,7 +14,7 @@
             "type": "process",
             "dependsOn": "Configure",
             "command": "cmake",
-            "args": ["--build", "--preset", "${command:cmake.buildType}", "--target", "firmware"],
+            "args": ["--build", "--preset", "${command:cmake.activeConfigurePresetName}", "--target", "firmware"],
             "group": { "kind": "build", "isDefault": true },
             "problemMatcher": ["$gcc"]
         },
@@ -23,7 +23,7 @@
             "type": "process",
             "dependsOn": "Configure",
             "command": "cmake",
-            "args": ["--build", "--preset", "${command:cmake.buildType}", "--clean-first", "--target", "firmware"],
+            "args": ["--build", "--preset", "${command:cmake.activeConfigurePresetName}", "--clean-first", "--target", "firmware"],
             "problemMatcher": ["$gcc"]
         },
         {
@@ -31,7 +31,7 @@
             "type": "process",
             "dependsOn": "Configure",
             "command": "cmake",
-            "args": ["--build", "--preset", "${command:cmake.buildType}", "--target", "clean"],
+            "args": ["--build", "--preset", "${command:cmake.activeConfigurePresetName}", "--target", "clean"],
             "problemMatcher": []
         },
         {
@@ -39,7 +39,7 @@
             "type": "process",
             "dependsOn": "Configure",
             "command": "cmake",
-            "args": ["--build", "--preset", "${command:cmake.buildType}", "--target", "flash"],
+            "args": ["--build", "--preset", "${command:cmake.activeConfigurePresetName}", "--target", "flash"],
             "problemMatcher": ["$gcc"]
         }
     ]

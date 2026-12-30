@@ -1,6 +1,8 @@
 # ODrive 固件 CMake 编译与调试
 
-在仓库根目录打开 PowerShell，或在 VS Code 打开 `ODrive_Workspace.code-workspace`。编译目标为 STM32F405RG 的 ODrive v3.x 固件。CMake 直接调用 ARM GCC 和 Python 接口生成器，无需启动 Tup。原 `Firmware/Makefile` 可继续单独使用。
+在仓库根目录打开 PowerShell，或在 VS Code 打开 `ODrive_Workspace.code-workspace`。`Debug` 和 `Release` 编译 STM32F405RG 的 ODrive v3.x 固件。CMake 直接调用 ARM GCC 和 Python 接口生成器，无需启动 Tup。原 `Firmware/Makefile` 可继续单独使用。
+
+**STM32F407VET6 核心板请选 `F407VE-Debug`**。该预设只构建系统启动和 D2、D3 指示程序，不需要 Python 接口生成器。接线、灯态和断点见[核心板首次上板说明](STM32F407VET6移植方案.md)。以下原板配置适用于 STM32F405RG。
 
 ## 首次准备
 
@@ -39,7 +41,7 @@ cmake --build --preset Release
 2. 按 `Ctrl+Shift+P`，执行 `CMake: Select Configure Preset`，选择 `ODrive Debug / FLASH` 或 `ODrive Release / FLASH`。首次调试建议选 Debug。
 3. 按 `Ctrl+Shift+B` 执行默认的 `Build`。任务先运行 `Configure` 创建或更新缓存，成功后再增量编译 `firmware`。第一次编译不需要预先创建 `CMakeCache.txt`。
 
-工作区任务用 `${command:cmake.buildType}` 取得当前配置的 `CMAKE_BUILD_TYPE`，再调用同名的配置预设和构建预设。`Rebuild`、`Clean` 和 `Flash (J-Link)` 也使用该配置。切换预设后，F5 使用对应目录的 ELF。
+工作区任务用 `${command:cmake.activeConfigurePresetName}` 读取当前配置预设名，再调用同名构建预设。`Rebuild`、`Clean` 和 `Flash (J-Link)` 也使用该配置。切换预设后，F5 使用对应目录的 ELF。
 
 ### 排查 `missing CMakeCache.txt`
 
