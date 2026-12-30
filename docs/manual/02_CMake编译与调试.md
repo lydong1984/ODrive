@@ -1,8 +1,10 @@
 # ODrive 固件 CMake 编译与调试
 
+**02 · [文档目录](00_文档简述目录.md)**
+
 在仓库根目录打开 PowerShell，或在 VS Code 打开 `ODrive_Workspace.code-workspace`。`Debug` 和 `Release` 编译 STM32F405RG 的 ODrive v3.x 固件。CMake 直接调用 ARM GCC 和 Python 接口生成器，无需启动 Tup。原 `Firmware/Makefile` 可继续单独使用。
 
-**STM32F407VET6 核心板请选 `F407VE-Debug`**。该预设构建系统启动、D2/D3 指示和六路互补 SVPWM，不需要 Python 接口生成器。参见[核心板上板说明](STM32F407VET6移植方案.md)和[七路信号接线与测量](STM32F407VET6六路互补SVPWM说明.md)。以下原板配置适用于 STM32F405RG。
+**STM32F407VET6 核心板请选 `F407VE-Debug`**。该预设构建系统启动、D2/D3 指示和六路互补 SVPWM，不需要 Python 接口生成器。参见[04 · 核心板上板说明](04_STM32F407VET6移植方案.md)和[05 · 七路信号接线与测量](05_STM32F407VET6六路互补SVPWM说明.md)。以下原板配置适用于 STM32F405RG。
 
 ## 首次准备
 
@@ -13,7 +15,7 @@ python -m venv out\venv
 .\out\venv\Scripts\python.exe -m pip install PyYAML Jinja2 jsonschema
 ```
 
-[环境配置](../cmake/environment.cmake) 优先查找参考工程的 STM32CubeIDE 1.18.1 工具链、`C:/Tools/ninja-win` 和 `C:/Program Files/SEGGER/JLink_V812a`。可在配置命令中用 `-DARM_BIN=...`、`-DCMAKE_MAKE_PROGRAM=...`、`-DJLINK_DIR=...` 和 `-DODRIVE_PYTHON=...` 分别指定编译器目录、Ninja 文件、J-Link 目录和 Python 解释器。切换编译器时使用 `cmake --fresh --preset Debug` 并带上所需参数。
+[环境配置](../../cmake/environment.cmake) 优先查找参考工程的 STM32CubeIDE 1.18.1 工具链、`C:/Tools/ninja-win` 和 `C:/Program Files/SEGGER/JLink_V812a`。可在配置命令中用 `-DARM_BIN=...`、`-DCMAKE_MAKE_PROGRAM=...`、`-DJLINK_DIR=...` 和 `-DODRIVE_PYTHON=...` 分别指定编译器目录、Ninja 文件、J-Link 目录和 Python 解释器。切换编译器时使用 `cmake --fresh --preset Debug` 并带上所需参数。
 
 ## 选择板型并编译
 
@@ -34,6 +36,8 @@ cmake --build --preset Release
 | Release | `-O2 -ggdb -fomit-frame-pointer -falign-functions=16` | `out/Release/bin/` |
 
 `ODriveFirmware.elf` 用于调试和 J-Link 下载，`.hex` 和 `.bin` 用于其他烧录工具，`.map` 用于分析内存分配。生成的 Fibre 头文件和版本源文件位于各预设的 `Firmware/autogen/`，编译数据库为对应预设目录下的 `compile_commands.json`。版本沿用 `tools/odrive/version.py`，没有匹配的固件 Git 标签时显示 `0.0.0-dev`。
+
+<a id="vscode-jlink"></a>
 
 ## VS Code 和 J-Link
 
@@ -82,7 +86,7 @@ cmake --preset Release
 cmake --build --preset Release
 ```
 
-也可以直接打开 [ODrive_Workspace.code-workspace](C:/WorkSpace/gitee/ODrive/ODrive_Workspace.code-workspace)，通过 VS Code 操作：
+也可以直接打开 [ODrive_Workspace.code-workspace](../../ODrive_Workspace.code-workspace)，通过 VS Code 操作：
 
 - `Ctrl+Shift+B`：编译固件。
 - `F5`：J-Link 下载并调试。
@@ -91,15 +95,13 @@ cmake --build --preset Release
 
 **编译产物**
 
-- [Debug 固件目录](C:/WorkSpace/gitee/ODrive/out/Debug/bin) — BIN 376,464 字节。
-- [Release 固件目录](C:/WorkSpace/gitee/ODrive/out/Release/bin) — BIN 347,640 字节。
-
-已同步生成 [CMake编译与调试操作说明.md](C:/WorkSpace/gitee/ODrive/docs/CMake编译与调试.md)。
+- [Debug 固件目录](../../out/Debug/bin) — BIN 376,464 字节。
+- [Release 固件目录](../../out/Release/bin) — BIN 347,640 字节。
 
 当前修改位于 `ODriver-develop` 分支，尚未提交。已验证编译及烧录命令配置，未进行实板烧录。  
 已修复 VS Code 的 `Build` 编译任务。原来的错误是 `--build` 后缺少构建目录，导致 CMake 无法找到已有的 `CMakeCache.txt`。
 
-已修改 [tasks.json](C:/WorkSpace/gitee/ODrive/.vscode/tasks.json)，编译前自动配置 CMake，并使用对应的 Debug 或 Release 预设。
+已修改 [tasks.json](../../.vscode/tasks.json)，编译前自动配置 CMake，并使用对应的 Debug 或 Release 预设。
 
 **请在 VS Code 中重新操作：**
 
@@ -109,4 +111,4 @@ cmake --build --preset Release
 
 已在终端验证新任务对应的命令，Debug、Release 均编译通过。未进行实板烧录。
 
-操作说明已更新至 [CMake编译与调试.md](C:/WorkSpace/gitee/ODrive/docs/CMake编译与调试.md:36)。本次修复位于 `ODriver-develop` 分支，尚未提交。
+操作说明见本文的 [VS Code 和 J-Link](#vscode-jlink) 一节。本次修复位于 `ODriver-develop` 分支，尚未提交。

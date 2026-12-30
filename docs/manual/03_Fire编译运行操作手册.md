@@ -1,5 +1,7 @@
 # Fibre 编译运行操作手册
 
+**03 · [文档目录](00_文档简述目录.md)**
+
 适用范围：本仓库 `master` 分支 `3a2e4dd1`，ODrive v3.x。文件名按要求保留 `Fire`，代码和命令中的名称为 **Fibre**。主流程使用 Windows x64、PowerShell 和 USB Native 接口。
 
 Fibre 是 ODrive 主机和驱动板之间的对象通信库。电脑端编译得到 `libfibre-windows-amd64.dll`，由 Python 或 `odrivetool` 加载；板端服务随 ODrive 固件启动。运行时直接启动客户端即可，无需单独启动 Fibre 服务进程。
@@ -45,7 +47,7 @@ $py = Join-Path $work 'venv\Scripts\python.exe'
 
 `$py` 指向独立解释器，可直接调用，无需激活环境。记录 `$work` 的输出路径；重新打开窗口时重新执行 1.1，再将 `$work` 设为已记录的目录并重新定义 `$py`。下文使用标准 Python 交互终端；若需要 IPython 自动补全，可用 `& $py -m pip install ipython`，随后去掉 `--no-ipython`。
 
-普通 USB 通信通过 C++ 的 libusb 后端完成。安装 `PyUSB` 不能替代编译需要的 `libusb.h` 和 `libusb-1.0.a`。本流程直接使用仓库的 [PyFibre](../tools/odrive/pyfibre/fibre/)，不需要额外安装同名的 `fibre` 包。
+普通 USB 通信通过 C++ 的 libusb 后端完成。安装 `PyUSB` 不能替代编译需要的 `libusb.h` 和 `libusb-1.0.a`。本流程直接使用仓库的 [PyFibre](../../tools/odrive/pyfibre/fibre/)，不需要额外安装同名的 `fibre` 包。
 
 <a id="quick"></a>
 
@@ -69,7 +71,7 @@ $runTools = $toolsDir
 
 ### 3.1 检查工具链
 
-这里直接用 `g++` 编译 USB 客户端。源文件和编译宏取自 [package.lua](../Firmware/fibre-cpp/package.lua)、[Tupfile.lua](../Firmware/fibre-cpp/Tupfile.lua) 和 [Windows 配置](../Firmware/fibre-cpp/configs/windows-amd64.config)。这条路径无需 Tup、Docker 或 ARM 工具链。
+这里直接用 `g++` 编译 USB 客户端。源文件和编译宏取自 [package.lua](../../Firmware/fibre-cpp/package.lua)、[Tupfile.lua](../../Firmware/fibre-cpp/Tupfile.lua) 和 [Windows 配置](../../Firmware/fibre-cpp/configs/windows-amd64.config)。这条路径无需 Tup、Docker 或 ARM 工具链。
 
 ```powershell
 Get-Command g++,objdump,tar.exe,curl.exe | Select-Object Name,Source
@@ -81,7 +83,7 @@ g++ -dumpmachine
 
 ### 3.2 下载和解压 libusb
 
-使用仓库 [Dockerfile](../Firmware/fibre-cpp/Dockerfile) 指定的 [libusb 1.0.23 Windows 开发包](https://github.com/libusb/libusb/releases/download/v1.0.23/libusb-1.0.23.7z)。下面只提取头文件和 MinGW64 静态库。
+使用仓库 [Dockerfile](../../Firmware/fibre-cpp/Dockerfile) 指定的 [libusb 1.0.23 Windows 开发包](https://github.com/libusb/libusb/releases/download/v1.0.23/libusb-1.0.23.7z)。下面只提取头文件和 MinGW64 静态库。
 
 ```powershell
 $archive = Join-Path $work 'libusb-1.0.23.7z'
@@ -127,7 +129,7 @@ objdump -p $dll | Select-String 'DLL Name|libfibre_get_version|libfibre_open_dom
 
 检查 `objdump` 能否列出这三个 `libfibre_*` 导出符号。本机编译结果仅依赖 `ADVAPI32.dll`、`KERNEL32.dll`、`msvcrt.dll`。若其他 MinGW 版本列出 `libwinpthread-1.dll` 等额外依赖，运行时应提供该工具链匹配的 64 位 DLL。
 
-这套配置启用客户端、堆分配和 USB 后端，事件循环由 Python 绑定提供。Windows 配置关闭两个 POSIX TCP 后端，因此 [PyFibre README](../tools/odrive/pyfibre/README.md) 的 `tcp-client:address=localhost,port=14220` 示例不适用于这个 DLL。
+这套配置启用客户端、堆分配和 USB 后端，事件循环由 Python 绑定提供。Windows 配置关闭两个 POSIX TCP 后端，因此 [PyFibre README](../../tools/odrive/pyfibre/README.md) 的 `tcp-client:address=localhost,port=14220` 示例不适用于这个 DLL。
 
 <a id="verify"></a>
 
@@ -135,7 +137,7 @@ objdump -p $dll | Select-String 'DLL Name|libfibre_get_version|libfibre_open_dom
 
 ### 4.1 准备可执行的工具副本
 
-从仓库布局加载时，[libfibre.py](../tools/odrive/pyfibre/fibre/libfibre.py) 依次查找 `tools/odrive/cpp/`、`Firmware/fibre-cpp/`、`tools/odrive/pyfibre/fibre/` 下的平台库文件。它不会自动搜索 `Firmware/fibre-cpp/build/`。用独立工具副本可避免把旧库误当成新库。
+从仓库布局加载时，[libfibre.py](../../tools/odrive/pyfibre/fibre/libfibre.py) 依次查找 `tools/odrive/cpp/`、`Firmware/fibre-cpp/`、`tools/odrive/pyfibre/fibre/` 下的平台库文件。它不会自动搜索 `Firmware/fibre-cpp/build/`。用独立工具副本可避免把旧库误当成新库。
 
 ```powershell
 $runTools = Join-Path $work 'tools'
@@ -168,7 +170,7 @@ print('DLL OK')
 '@ | & $py -B - $runTools $stagedDll $dll
 ```
 
-看到 `DLL OK`，说明加载的是刚编译并复制的文件。[libfibre.cpp](../Firmware/fibre-cpp/libfibre.cpp) 当前声明版本 `0.1.4`，Python 绑定校验主、次版本为 `0.1`。自带库和新编译库均可通过此兼容性检查，因此仅凭 `import` 成功无法判断是否完成切换。
+看到 `DLL OK`，说明加载的是刚编译并复制的文件。[libfibre.cpp](../../Firmware/fibre-cpp/libfibre.cpp) 当前声明版本 `0.1.4`，Python 绑定校验主、次版本为 `0.1`。自带库和新编译库均可通过此兼容性检查，因此仅凭 `import` 成功无法判断是否完成切换。
 
 要切回原版，关闭当前客户端，设置 `$runTools = $toolsDir`，然后重新执行第 5 节。要切回临时编译版，设置 `$runTools = Join-Path $work 'tools'`。
 
@@ -180,7 +182,7 @@ print('DLL OK')
 
 1. 给 ODrive 正常供电，确认板卡运行应用固件，使用支持数据传输的 USB 线连接电脑。退出可能占用同一接口的 GUI 和其他客户端。
 2. 在 Windows 设备管理器检查 `ODrive 3.x Native Interface (Interface 2)`，硬件 ID 应包含 `VID_1209`、`PID_0D32`。`Interface 0` 是 CDC 虚拟串口，能看见 COM 口不代表 Native 接口可用。
-3. 如果 Native 接口驱动不匹配，按[仓库排障说明](troubleshooting.rst)检查 WinUSB 或 libusb-win32。需要用 Zadig 绑定 WinUSB 时只选择 `Interface 2`，保留 CDC 串口驱动。
+3. 如果 Native 接口驱动不匹配，按[仓库排障说明](../troubleshooting.rst)检查 WinUSB 或 libusb-win32。需要用 Zadig 绑定 WinUSB 时只选择 `Interface 2`，保留 CDC 串口驱动。
 
 ```powershell
 Get-PnpDevice -PresentOnly | Where-Object InstanceId -Like 'USB\VID_1209&PID_0D32*' | Format-Table Status,FriendlyName,InstanceId
@@ -234,11 +236,11 @@ print('Axis states:', device.axis0.current_state, device.axis1.current_state)
 '@ | & $py -B - $runTools
 ```
 
-本提交 [find_any()](../tools/odrive/__init__.py) 的 `timeout` 分支使用 `min(0, 剩余时间)`，循环里没有按超时直接返回的判断。单独使用 `timeout=10` 可能持续等待。这里用 `threading.Timer` 触发 `fibre.Event` 取消发现；计时只覆盖查找设备，不覆盖连接后的属性读取。
+本提交 [find_any()](../../tools/odrive/__init__.py) 的 `timeout` 分支使用 `min(0, 剩余时间)`，循环里没有按超时直接返回的判断。单独使用 `timeout=10` 可能持续等待。这里用 `threading.Timer` 触发 `fibre.Event` 取消发现；计时只覆盖查找设备，不覆盖连接后的属性读取。
 
 ### 5.4 直接使用 Fibre API
 
-如果应用希望自行管理发现域，可用 [Domain](../tools/odrive/pyfibre/fibre/libfibre.py) 直接访问对象。以下示例需已连接设备，`discover_one()` 会阻塞到发现对象为止。没有设备时优先使用上节限时脚本。
+如果应用希望自行管理发现域，可用 [Domain](../../tools/odrive/pyfibre/fibre/libfibre.py) 直接访问对象。以下示例需已连接设备，`discover_one()` 会阻塞到发现对象为止。没有设备时优先使用上节限时脚本。
 
 ```powershell
 @'
@@ -294,15 +296,15 @@ PYTHONPATH="$work/tools" python3 -B -c 'import odrive; from fibre import libfibr
 python3 -B "$work/tools/odrivetool" shell --no-ipython
 ```
 
-`ldd` 不应出现 `not found`，版本应为 `0.1.4`。如果普通用户无法访问 USB，检查 [Linux udev 配置说明](getting-started.rst)，配置后重新插拔驱动板。WSL 需要把 USB 设备接入 Linux 环境，单纯编译 `.so` 无法让它访问 Windows 侧设备。
+`ldd` 不应出现 `not found`，版本应为 `0.1.4`。如果普通用户无法访问 USB，检查 [Linux udev 配置说明](../getting-started.rst)，配置后重新插拔驱动板。WSL 需要把 USB 设备接入 Linux 环境，单纯编译 `.so` 无法让它访问 Windows 侧设备。
 
 ### 6.2 板端服务与 Tup 构建
 
-修改板端的属性、函数或协议处理逻辑时，按[固件开发指南](developer-guide.rst)准备 ARM GCC、Make、Tup 和 Python 依赖。在 `Firmware/` 下复制 `tup.config.default` 为 `tup.config`，按实际板型设置 `CONFIG_BOARD_VERSION`，再执行 `make`。
+修改板端的属性、函数或协议处理逻辑时，按[固件开发指南](../developer-guide.rst)准备 ARM GCC、Make、Tup 和 Python 依赖。在 `Firmware/` 下复制 `tup.config.default` 为 `tup.config`，按实际板型设置 `CONFIG_BOARD_VERSION`，再执行 `make`。
 
-- [Firmware/Tupfile.lua](../Firmware/Tupfile.lua) 以 `enable_server=true`、`enable_client=false`、`allow_heap=false` 将 Fibre 编译进固件。输出在 `Firmware/build/ODriveFirmware.elf`、`.hex`、`.bin`。板端应用运行时会启动 USB Native 服务。
-- [Firmware/Tuprules.lua](../Firmware/Tuprules.lua) 默认跳过桌面动态库目标。`CONFIG_BUILD_LIBFIBRE=true` 用来额外构建主机库；仅编译板端服务无需开启。主机编译器、libusb 与目标平台的设置仍需正确。
-- [Firmware/Makefile](../Firmware/Makefile) 可把 `fibre-cpp/build/` 下匹配的库复制到 PyFibre 目录。相反，[fibre-cpp 子目录的 Makefile](../Firmware/fibre-cpp/Makefile) 使用 `build-local`、`build-wasm`、`../python/fibre/` 和 `../js/`，与此仓库布局不一致。单独构建 Windows DLL 请使用第 3 节。
+- [Firmware/Tupfile.lua](../../Firmware/Tupfile.lua) 以 `enable_server=true`、`enable_client=false`、`allow_heap=false` 将 Fibre 编译进固件。输出在 `Firmware/build/ODriveFirmware.elf`、`.hex`、`.bin`。板端应用运行时会启动 USB Native 服务。
+- [Firmware/Tuprules.lua](../../Firmware/Tuprules.lua) 默认跳过桌面动态库目标。`CONFIG_BUILD_LIBFIBRE=true` 用来额外构建主机库；仅编译板端服务无需开启。主机编译器、libusb 与目标平台的设置仍需正确。
+- [Firmware/Makefile](../../Firmware/Makefile) 可把 `fibre-cpp/build/` 下匹配的库复制到 PyFibre 目录。相反，[fibre-cpp 子目录的 Makefile](../../Firmware/fibre-cpp/Makefile) 使用 `build-local`、`build-wasm`、`../python/fibre/` 和 `../js/`，与此仓库布局不一致。单独构建 Windows DLL 请使用第 3 节。
 
 <a id="trouble"></a>
 
@@ -316,7 +318,7 @@ python3 -B "$work/tools/odrivetool" shell --no-ipython
 | `WinError 193` / `WinError 126` | 前者先核对 Python 和 DLL 均为 64 位；后者用 `objdump -p` 查找缺失的依赖，确认运行库可加载。 |
 | `Could not init terminal features` 或 `win32console` 未定义 | 在实际运行工具的 `$py` 环境中安装 `pywin32 colorama`。仅 `--help` 成功不足以证明交互终端能启动。 |
 | 运行时仍显示 `0.1.1` | 检查 `$runTools`、`libfibre.lib_path`，确认已复制新 DLL 并重新启动 Python。 |
-| `fatal: not a git repository`、工具版本 `0.0.0.dev` | 独立副本没有 Git 元数据，[version.py](../tools/odrive/version.py) 可能无法取得工具版本。用第 4.2 节检查动态库本身。 |
+| `fatal: not a git repository`、工具版本 `0.0.0.dev` | 独立副本没有 Git 元数据，[version.py](../../tools/odrive/version.py) 可能无法取得工具版本。用第 4.2 节检查动态库本身。 |
 | 只能看见 COM 口，或 `Could not claim interface` | 核对 Native Interface 2 的驱动，退出其他占用接口的客户端，确认设备不在 DFU 模式。 |
 | 退出时出现 `Task was destroyed but it is pending!` | 本机在 Python 3.13 快速退出交互终端时观察到发现协程仍在等待。区分退出阶段提示与启动失败，重新运行限时脚本检查发现过程。 |
 

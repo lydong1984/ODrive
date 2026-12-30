@@ -1,12 +1,14 @@
 # STM32F407VET6 六路互补 SVPWM 与机械零度标记
 
+**05 · [文档目录](00_文档简述目录.md)**
+
 `F407VE-Debug` 让 TIM1 输出三对上下桥臂信号，并用 PE7 标记每圈的机械零度。默认每 1 ms 前进 1°，每 360 ms 重复一圈。机械角为软件给定值，不需要电机和编码器。
 
 **实验范围：** 仅用逻辑分析仪测量 3.3 V 逻辑信号。拔下占用同一组引脚的 TFT 模块，保持功率板和电机断开。500 ns 是本次波形实验的设定值。固件没有配置功率级故障关断，调试器暂停时 TIM1 会冻结在当时的电平。
 
 ## 接线
 
-按[核心板原理图](STM32F407VET6_2026-12-30.pdf)中的 J2 编号接线，先接共地。沿用原来 CH0～CH3 的接法，增加 CH4～CH6。分析仪通道名与 TIM1 通道名分别列出。
+按[核心板原理图](../sch/STM32F407VET6_2026-12-30.pdf)中的 J2 编号接线，先接共地。沿用原来 CH0～CH3 的接法，增加 CH4～CH6。分析仪通道名与 TIM1 通道名分别列出。
 
 | 分析仪 | 排针 | MCU | TIM1 功能 | 信号 |
 | --- | --- | --- | --- | --- |
@@ -66,7 +68,7 @@ cmake --build --preset F407VE-Debug --target firmware
 
 ## 参数和实现
 
-[测试板 SVPWM 程序](../Firmware/Board/f407ve/svpwm.cpp) 调用 [ODrive 的 SVM()](../Firmware/MotorControl/utils.cpp) 生成 360 组比较值。电角度为 `(机械角 × pole_pairs) mod 360°`。三相在同一更新事件装载 `CCR1`～`CCR3`，互补信号与死区由 TIM1 硬件生成。
+[测试板 SVPWM 程序](../../Firmware/Board/f407ve/svpwm.cpp) 调用 [ODrive 的 SVM()](../../Firmware/MotorControl/utils.cpp) 生成 360 组比较值。电角度为 `(机械角 × pole_pairs) mod 360°`。三相在同一更新事件装载 `CCR1`～`CCR3`，互补信号与死区由 TIM1 硬件生成。
 
 | 参数 | 默认值与核对方法 |
 | --- | --- |
