@@ -1,26 +1,9 @@
 {
 	"folders": [
-		{
-			"path": "Firmware"
-		},
-		{
-			"path": "tools"
-		},
-		{
-			"path": "docs"
-		},
-		{
-			"path": "analysis"
-		},
-		{
-			"path": "Arduino"
-		},
-		{
-			"path": "GUI"
-		}
+		{ "path": "." }
 	],
 	"settings": {
-		"c-cpp-flylint.cppcheck.standard": ["c99","c++14"],
+		"c-cpp-flylint.cppcheck.standard": ["c99","c++17"],
 		"files.associations": {
 			"*.config": "yaml",
 			"memory": "cpp",

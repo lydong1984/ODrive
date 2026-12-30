@@ -31,6 +31,10 @@ target/
 .tup
 tup.config
 
+# CMake
+/out/
+/CMakeUserPresets.json
+
 # Sphinx documentation
 /docs/_build/
 

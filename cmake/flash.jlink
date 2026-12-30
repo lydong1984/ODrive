@@ -1,0 +1,5 @@
+r
+loadfile ODriveFirmware.elf
+r
+g
+exit

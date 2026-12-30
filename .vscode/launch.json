@@ -2,6 +2,44 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "ODrive: Launch (J-Link)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "executable": "${input:elf}",
+      "servertype": "jlink",
+      "device": "${input:device}",
+      "interface": "${input:interface}",
+      "serverArgs": [
+        "-speed",
+        "${input:speed}"
+      ],
+      "gdbPath": "${input:gdb}",
+      "armToolchainPath": "${input:toolchain}",
+      "serverpath": "${input:server}",
+      "svdFile": "${workspaceFolder}/Firmware/Board/v3/STM32F40x.svd",
+      "runToEntryPoint": "main",
+      "preLaunchTask": "Build"
+    },
+    {
+      "name": "ODrive: Attach (J-Link)",
+      "type": "cortex-debug",
+      "request": "attach",
+      "cwd": "${workspaceFolder}",
+      "executable": "${input:elf}",
+      "servertype": "jlink",
+      "device": "${input:device}",
+      "interface": "${input:interface}",
+      "serverArgs": [
+        "-speed",
+        "${input:speed}"
+      ],
+      "gdbPath": "${input:gdb}",
+      "armToolchainPath": "${input:toolchain}",
+      "serverpath": "${input:server}",
+      "svdFile": "${workspaceFolder}/Firmware/Board/v3/STM32F40x.svd"
+    },
+    {
       "name": "C/C++ Runner: Debug Session",
       "type": "cppdbg",
       "request": "launch",
@@ -19,6 +57,64 @@
           "ignoreFailures": true
         }
       ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "elf",
+      "type": "command",
+      "command": "cmake.cacheVariable",
+      "args": {
+        "name": "ESW_DEBUG_ELF"
+      }
+    },
+    {
+      "id": "device",
+      "type": "command",
+      "command": "cmake.cacheVariable",
+      "args": {
+        "name": "ESW_DEBUG_DEVICE"
+      }
+    },
+    {
+      "id": "interface",
+      "type": "command",
+      "command": "cmake.cacheVariable",
+      "args": {
+        "name": "ESW_DEBUG_INTERFACE"
+      }
+    },
+    {
+      "id": "speed",
+      "type": "command",
+      "command": "cmake.cacheVariable",
+      "args": {
+        "name": "ESW_DEBUG_SPEED"
+      }
+    },
+    {
+      "id": "gdb",
+      "type": "command",
+      "command": "cmake.cacheVariable",
+      "args": {
+        "name": "ESW_DEBUG_GDB"
+      }
+    },
+    {
+      "id": "toolchain",
+      "type": "command",
+      "command": "cmake.cacheVariable",
+      "args": {
+        "name": "ESW_DEBUG_TOOLCHAIN"
+      }
+    },
+    {
+      "id": "server",
+      "type": "command",
+      "command": "cmake.cacheVariable",
+      "args": {
+        "name": "ESW_DEBUG_SERVER"
+      }
     }
   ]
 }

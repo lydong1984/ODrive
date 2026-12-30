@@ -1,0 +1,46 @@
+{
+    "version": "2.0.0",
+    "options": { "cwd": "${workspaceFolder}" },
+    "tasks": [
+        {
+            "label": "Configure",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--preset", "${command:cmake.buildType}"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Build",
+            "type": "process",
+            "dependsOn": "Configure",
+            "command": "cmake",
+            "args": ["--build", "--preset", "${command:cmake.buildType}", "--target", "firmware"],
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "Rebuild",
+            "type": "process",
+            "dependsOn": "Configure",
+            "command": "cmake",
+            "args": ["--build", "--preset", "${command:cmake.buildType}", "--clean-first", "--target", "firmware"],
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "Clean",
+            "type": "process",
+            "dependsOn": "Configure",
+            "command": "cmake",
+            "args": ["--build", "--preset", "${command:cmake.buildType}", "--target", "clean"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Flash (J-Link)",
+            "type": "process",
+            "dependsOn": "Configure",
+            "command": "cmake",
+            "args": ["--build", "--preset", "${command:cmake.buildType}", "--target", "flash"],
+            "problemMatcher": ["$gcc"]
+        }
+    ]
+}
